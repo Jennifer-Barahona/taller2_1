@@ -140,3 +140,5 @@ function ejecutar() {
     drawLine(x2, y2, x3, y3, size, method);
     drawLine(x3, y3, x1, y1, size, method);
 }
+
+//estamos probando cosas del github, ignore esto por favor :D
