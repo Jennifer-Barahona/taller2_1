@@ -83,10 +83,9 @@ function vertices(x1, y1, x2, y2, x3, y3) {
 }
 
 
-//Funcion para guardar coordenadas y graficar
+// Funcion para guardar coordenadas y graficar
 function ejecutar() {
-
-    //Se guarda las coordenadas en variables,tamaño y metodo
+    //Se capturan los valores de las coordenadas 
     let x1 = parseInt(document.getElementById('x1').value);
     let y1 = parseInt(document.getElementById('y1').value);
     let x2 = parseInt(document.getElementById('x2').value);
@@ -96,49 +95,67 @@ function ejecutar() {
     let size = parseInt(document.getElementById('size').value);
     let method = document.getElementById('method').value;
 
-    //Evaluamos que las casillas para las coordenadas tengan datos
+    //Se valida que se hayan ingresado todas las coordenadas 
     if (isNaN(x1) || isNaN(y1) || isNaN(x2) || isNaN(y2) || isNaN(x3) || isNaN(y3)) {
         document.getElementById("error").innerText = "Ingrese todas las coordenadas.";
         return;
+
+    }
+    //Se valida que no se hayan ingresado numeros negativos
+    if (x1 < 0 || y1 < 0 || x2 < 0 || y2 < 0 || x3 < 0 || y3 < 0) {
+        document.getElementById("error").innerText = "No se permiten numeros negativos.";
+        return;
+
     }
 
-    //Usamos el area para verificar si es o no un triangulo
+    //Se usa la formua del area para validar que los puntos no sean colineales
     let area = Math.abs((x1 * (y2 - y3) + x2 * (y3 - y1) + x3 * (y1 - y2)) / 2);
-    if (isNaN(area) || area === 0) {
+    if (area === 0) {
         document.getElementById('error').innerText = "Los puntos no forman un triángulo.";
         return;
     }
+
     limpiar();
     document.getElementById('error').innerText = "Los puntos forman un triángulo.";
 
-    //Para ver los vertices
-    vertices(x1, y1, x2, y2, x3, y3);
+    // --- OPTIMIZACIÓN ---
+    // Convertimos las coordenadas una sola vez aquí
+    // llamamos la función canvasToCartesiana y guardamos el resultado
+    let c1 = canvasToCartesiana({ x: x1, y: y1 }, H);
+    let c2 = canvasToCartesiana({ x: x2, y: y2 }, H);
+    let c3 = canvasToCartesiana({ x: x3, y: y3 }, H);
 
-    //Para dibujar números en los ejes 
+    // Dibujar vértices con los puntos ya convertidos
+    drawPoint(ctx, c1[0], c1[1], 5);
+    drawPoint(ctx, c2[0], c2[1], 5);
+    drawPoint(ctx, c3[0], c3[1], 5);
+
+    // Dibujar ejes
+    ctx.fillStyle = "#1d2e1b";
+    if (method === "DDA") {
+        drawDDA(0, H, W, H, 3); // Eje X
+        drawDDA(0, H, 0, 0, 3); // Eje Y
+    } else {
+        drawBresenham(0, H, W, H, 3);
+        drawBresenham(0, H, 0, 0, 3);
+    }
+
+    // Graficamos el triángulo con los puntos ya convertidos
+    ctx.fillStyle = "purple";
+    if (method === "DDA") {
+        drawDDA(c1[0], c1[1], c2[0], c2[1], size);
+        drawDDA(c2[0], c2[1], c3[0], c3[1], size);
+        drawDDA(c3[0], c3[1], c1[0], c1[1], size);
+    } else {
+        drawBresenham(c1[0], c1[1], c2[0], c2[1], size);
+        drawBresenham(c2[0], c2[1], c3[0], c3[1], size);
+        drawBresenham(c3[0], c3[1], c1[0], c1[1], size);
+    }
+
+    // Dibujar números en los ejes
     ctx.fillStyle = "black";
     ctx.font = "12px Arial";
-    for (let i = 0; i <= W; i += 50) {
-        ctx.fillText(i, i, H - 5);
-    }
-
-    for (let i = 0; i <= H; i += 50) {
-        ctx.fillText(i, 5, H - i);
-    }
-
-
-    //Se dibujan los ejes x & y
-    ctx.fillStyle = "#1d2e1b";
-    //Eje X
-    drawLine(0, 0, W, 0, 3, "DDA");
-    //Eje Y
-    drawLine(0, 0, 0, H, 3, "DDA");
-
-
-    //Graficamos el triángulo usando drawLine
-    ctx.fillStyle = "purple"; //Color morado porque me gusta ese color :D
-    drawLine(x1, y1, x2, y2, size, method);
-    drawLine(x2, y2, x3, y3, size, method);
-    drawLine(x3, y3, x1, y1, size, method);
+    for (let i = 0; i <= W; i += 50) ctx.fillText(i, i, H - 5);
+    for (let i = 0; i <= H; i += 50) ctx.fillText(i, 5, H - i);
 }
 
-//estamos probando cosas del github, ignore esto por favor :D
